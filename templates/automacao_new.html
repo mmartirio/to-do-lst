@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Nova Automação{% endblock %}
+{% block content %}
+<h2>Nova Automação de Tarefa</h2>
+<form method="post" class="form">
+  <label>Título da Tarefa<input name="titulo" required /></label>
+  <label>Descrição<textarea name="descricao" rows="3"></textarea></label>
+  <label>Prioridade
+    <select name="prioridade">
+      <option value="baixa">Baixa</option>
+      <option value="media" selected>Média</option>
+      <option value="alta">Alta</option>
+    </select>
+  </label>
+  <label>Categoria<input name="categoria" /></label>
+  <label>Repetir a cada (dias)<input name="periodicidade_dias" type="number" min="1" value="7" required /></label>
+  <label>Vencimento após criação (dias)<input name="vencimento_offset_dias" type="number" min="0" value="0" /></label>
+  <div class="form-help">
+    <p><strong>Exemplo:</strong> Repetir a cada 7 dias com vencimento de 3 dias criará a tarefa toda semana com prazo de 3 dias para conclusão.</p>
+  </div>
+  <button class="btn">Criar Automação</button>
+</form>
+{% endblock %}

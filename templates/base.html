@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Tarefas{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1><a href="{{ url_for('index') }}">To-Do</a></h1>
+  <button class="menu-toggle" aria-controls="topnav" aria-expanded="false" aria-label="Abrir menu">☰</button>
+  <nav id="topnav">
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('dashboard') }}" class="btn-dashboard">Dashboard</a>
+      <a href="{{ url_for('index') }}" class="btn-tarefas">Tarefas</a>
+      <a href="{{ url_for('new_task') }}" class="btn-nova">Nova</a>
+      <a href="{{ url_for('automacao_list') }}" class="btn-automacao">Automação</a>
+      <a href="{{ url_for('profile') }}" class="btn-perfil">Perfil</a>
+      {% if session.get('permissoes', {}).get('criar_usuario') %}
+        <a href="{{ url_for('admin_users') }}" class="btn-usuarios">Usuários</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="btn-sair">Sair</a>
+      <select id="theme-select" class="theme-select" aria-label="Tema">
+        <option value="default">Tema padrão</option>
+        <option value="escuro">Escuro Gradiente</option>
+        <option value="rose">Rose</option>
+        <option value="claro">Claro</option>
+      </select>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashbox">
+      {% for cat,msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">Mobile • Flask • SQLite</footer>
+<script>
+  (function(){
+    const btn = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('topnav');
+    if (!btn || !nav) return;
+    btn.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    // Fecha o menu ao clicar em um link (somente em mobile)
+    nav.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target && target.tagName === 'A' && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    // Tema: aplicar/persistir seleção
+    const body = document.body;
+    const select = document.getElementById('theme-select');
+    const applyTheme = (key) => {
+      body.classList.remove('theme-default','theme-escuro','theme-rose','theme-claro');
+      switch(key){
+        case 'escuro': body.classList.add('theme-escuro'); break;
+        case 'rose': body.classList.add('theme-rose'); break;
+        case 'claro': body.classList.add('theme-claro'); break;
+        default: body.classList.add('theme-default');
+      }
+      try { window.dispatchEvent(new CustomEvent('themechange', { detail: key })); } catch {}
+    };
+    try {
+      const saved = localStorage.getItem('appTheme') || 'default';
+      applyTheme(saved);
+      if (select) select.value = saved;
+      if (select) select.addEventListener('change', () => {
+        const val = select.value;
+        applyTheme(val);
+        try { localStorage.setItem('appTheme', val); } catch {}
+      });
+    } catch {}
+  })();
+  </script>
+</body>
+</html>

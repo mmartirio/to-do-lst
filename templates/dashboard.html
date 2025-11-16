@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<section class="stats-cards">
+  <article class="stat-card pendentes">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-info">
+      <h3>{{ stats.pendentes }}</h3>
+      <p>Pendentes</p>
+    </div>
+  </article>
+  
+  <article class="stat-card concluidas">
+    <div class="stat-icon">✓</div>
+    <div class="stat-info">
+      <h3>{{ stats.concluidas }}</h3>
+      <p>Concluídas</p>
+    </div>
+  </article>
+  
+  <article class="stat-card total">
+    <div class="stat-icon">📊</div>
+    <div class="stat-info">
+      <h3>{{ stats.total }}</h3>
+      <p>Total</p>
+    </div>
+  </article>
+  
+  <article class="stat-card top-user">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-info">
+      <h3>{{ stats.top_usuario.total }}</h3>
+      <p>Top: {{ stats.top_usuario.nome }}</p>
+    </div>
+  </article>
+  
+  <article class="stat-card top-user">
+    <div class="stat-icon">✍️</div>
+    <div class="stat-info">
+      <h3>{{ stats.top_criador.total }}</h3>
+      <p>Criador: {{ stats.top_criador.nome }}</p>
+    </div>
+  </article>
+</section>
+
+<section class="charts-section">
+  <article class="chart-card" data-categorias="{{ stats.categorias | tojson | escape }}">
+    <h3>Tarefas por Categoria</h3>
+    <canvas id="categoriasChart"></canvas>
+  </article>
+  
+  <article class="chart-card" data-prioridades="{{ stats.prioridades | tojson | escape }}">
+    <h3>Tarefas por Prioridade</h3>
+    <canvas id="prioridadesChart"></canvas>
+  </article>
+  
+  <article class="chart-card" data-criadores="{{ stats.criadores | tojson | escape }}">
+    <h3>Top Criadores (Top 5)</h3>
+    <canvas id="criadoresChart"></canvas>
+  </article>
+</section>
+
+<script>
+// Utilidades de tema (CSS vars -> cores de gráficos)
+function cv(name, fallback) {
+  try { return getComputedStyle(document.body).getPropertyValue(name).trim() || fallback; } catch { return fallback; }
+}
+function chartPalette() {
+  return {
+    text: cv('--chart-text', 'rgba(255,255,255,0.9)'),
+    grid: cv('--chart-grid', 'rgba(255,255,255,0.12)'),
+    border: cv('--chart-border', 'rgba(255,255,255,0.3)'),
+    tooltip: cv('--chart-tooltip-bg', 'rgba(0,0,0,0.85)'),
+    btn: cv('--btn-bg', '#6366f1'),
+    ok: cv('--ok-bg', '#10b981'),
+    warn: cv('--warn-bg', '#f59e0b'),
+    danger: cv('--danger-bg', '#ef4444'),
+    info: cv('--info-bg', '#3b82f6')
+  };
+}
+
+// Dados do backend via data attributes
+const categoriasData = document.querySelector('[data-categorias]').dataset.categorias;
+const prioridadesData = document.querySelector('[data-prioridades]').dataset.prioridades;
+const criadoresData = document.querySelector('[data-criadores]')?.dataset.criadores || '[]';
+const categorias = JSON.parse(categoriasData);
+const prioridades = JSON.parse(prioridadesData);
+const criadores = JSON.parse(criadoresData);
+
+// Gráfico de Categorias
+const ctxCat = document.getElementById('categoriasChart').getContext('2d');
+let catChart = new Chart(ctxCat, {
+  type: 'bar',
+  data: {
+    labels: categorias.map(c => c.nome),
+    datasets: [{
+      label: 'Tarefas',
+      data: categorias.map(c => c.total),
+      backgroundColor: categorias.map(() => chartPalette().btn + 'CC'),
+      borderColor: chartPalette().border,
+      borderWidth: 2,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: chartPalette().tooltip,
+        padding: 12,
+        titleFont: { size: 14, weight: 'bold' },
+        bodyFont: { size: 13 },
+        callbacks: {
+          label: function(ctx) {
+            return `${ctx.label}: ${ctx.parsed.y} tarefa(s)`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: { 
+        beginAtZero: true,
+        ticks: { 
+          color: chartPalette().text,
+          font: { size: 11 }
+        },
+        grid: { color: chartPalette().grid }
+      },
+      x: {
+        ticks: { 
+          color: chartPalette().text,
+          font: { size: 10 },
+          maxRotation: 45,
+          minRotation: 0
+        },
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+// Gráfico de Prioridades
+const ctxPrio = document.getElementById('prioridadesChart').getContext('2d');
+const prioLabels = Object.keys(prioridades);
+const prioData = Object.values(prioridades);
+function prioColor(key) {
+  const pal = chartPalette();
+  if (key === 'alta') return pal.danger;
+  if (key === 'media') return pal.info;
+  if (key === 'baixa') return pal.ok;
+  return pal.info;
+}
+
+let prioChart = new Chart(ctxPrio, {
+  type: 'doughnut',
+  data: {
+    labels: prioLabels.map(p => p.charAt(0).toUpperCase() + p.slice(1)),
+    datasets: [{
+      data: prioData,
+      backgroundColor: prioLabels.map(p => prioColor(p)),
+      borderColor: chartPalette().border,
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: chartPalette().text,
+          font: { size: 12 },
+          padding: 15
+        }
+      },
+      tooltip: {
+        backgroundColor: chartPalette().tooltip,
+        padding: 12,
+        titleFont: { size: 14, weight: 'bold' },
+        bodyFont: { size: 13 },
+        callbacks: {
+          label: function(ctx) {
+            const total = ctx.dataset.data.reduce((a,b) => a+b, 0);
+            const pct = ((ctx.parsed / total) * 100).toFixed(1);
+            return `${ctx.label}: ${ctx.parsed} (${pct}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+
+// Gráfico Top Criadores (horizontal bar)
+let criChart = null;
+if (criadores.length) {
+  const ctxCri = document.getElementById('criadoresChart').getContext('2d');
+  criChart = new Chart(ctxCri, {
+    type: 'bar',
+    data: {
+      labels: criadores.map(c => c.nome),
+      datasets: [{
+        label: 'Criadas',
+        data: criadores.map(c => c.total),
+        backgroundColor: chartPalette().info,
+        borderColor: chartPalette().border,
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: chartPalette().tooltip,
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: chartPalette().text, font: { size: 11 } },
+          grid: { color: chartPalette().grid }
+        },
+        y: {
+          ticks: { color: chartPalette().text, font: { size: 11 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
+// Reagir à troca de tema atualizando as cores dos gráficos
+function refreshChartsTheme() {
+  const pal = chartPalette();
+  if (catChart) {
+    catChart.data.datasets[0].backgroundColor = catChart.data.labels.map(() => pal.btn + 'CC');
+    catChart.data.datasets[0].borderColor = pal.border;
+    catChart.options.scales.x.ticks.color = pal.text;
+    catChart.options.scales.y.ticks.color = pal.text;
+    catChart.options.scales.y.grid.color = pal.grid;
+    catChart.options.plugins.tooltip.backgroundColor = pal.tooltip;
+    catChart.update();
+  }
+  if (prioChart) {
+    prioChart.data.datasets[0].backgroundColor = prioLabels.map(p => (p === 'alta' ? pal.danger : (p === 'media' ? pal.info : pal.ok)));
+    prioChart.data.datasets[0].borderColor = pal.border;
+    prioChart.options.plugins.legend.labels.color = pal.text;
+    prioChart.options.plugins.tooltip.backgroundColor = pal.tooltip;
+    prioChart.update();
+  }
+  if (criChart) {
+    criChart.data.datasets[0].backgroundColor = pal.info;
+    criChart.data.datasets[0].borderColor = pal.border;
+    criChart.options.scales.x.ticks.color = pal.text;
+    criChart.options.scales.x.grid.color = pal.grid;
+    criChart.options.scales.y.ticks.color = pal.text;
+    criChart.options.plugins.tooltip.backgroundColor = pal.tooltip;
+    criChart.update();
+  }
+}
+
+window.addEventListener('themechange', refreshChartsTheme);
+</script>
+{% endblock %}

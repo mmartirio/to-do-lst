@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Editar Tarefa{% endblock %}
+{% block content %}
+<h2>Editar Tarefa #{{ task[0] }}</h2>
+<form method="post" class="form">
+  <label>Título<input name="titulo" value="{{ task[1] }}" required /></label>
+  <label>Descrição<textarea name="descricao" rows="3">{{ task[2] }}</textarea></label>
+  <label>Prioridade
+    <select name="prioridade">
+      <option value="baixa" {% if task[3]=='baixa' %}selected{% endif %}>Baixa</option>
+      <option value="media" {% if task[3]=='media' %}selected{% endif %}>Média</option>
+      <option value="alta" {% if task[3]=='alta' %}selected{% endif %}>Alta</option>
+    </select>
+  </label>
+  <label>Categoria<input name="categoria" value="{{ task[6] or '' }}" /></label>
+  <label>Vencimento<input name="vencimento" type="date" value="{{ task[7] or '' }}" /></label>
+  <label style="flex-direction:row;gap:.5rem;align-items:center;">
+    <input name="concluida" type="checkbox" {% if task[4] %}checked{% endif %} />
+    Concluída
+  </label>
+  <button class="btn">Salvar Alterações</button>
+</form>
+{% endblock %}

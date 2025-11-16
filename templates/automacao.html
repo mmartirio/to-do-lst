@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Automação de Tarefas{% endblock %}
+{% block content %}
+<h2>Automação de Tarefas</h2>
+<div class="automacao-actions">
+  <a class="btn" href="{{ url_for('automacao_new') }}">+ Nova Automação</a>
+  <form action="{{ url_for('automacao_executar') }}" method="post" style="display:inline;">
+    <button class="btn" style="background:#10b981;">▶ Executar Agora</button>
+  </form>
+</div>
+
+<section class="automacao-list">
+  {% if not tarefas %}
+    <p class="empty">Nenhuma automação configurada.</p>
+  {% endif %}
+  {% for auto in tarefas %}
+  <article class="auto-card {% if not auto.ativa %}inactive{% endif %}">
+    <div class="auto-header">
+      <strong>{{ auto.titulo }}</strong>
+      <span class="prio p-{{ auto.prioridade }}">{{ auto.prioridade }}</span>
+    </div>
+    {% if auto.descricao %}<p class="auto-desc">{{ auto.descricao }}</p>{% endif %}
+    <div class="auto-meta">
+      {% if auto.categoria %}<span class="cat">{{ auto.categoria }}</span>{% endif %}
+      <span class="periodo">A cada {{ auto.periodicidade_dias }} dia(s)</span>
+      {% if auto.vencimento_offset_dias > 0 %}
+        <span class="offset">Vence em {{ auto.vencimento_offset_dias }} dia(s)</span>
+      {% endif %}
+    </div>
+    {% if auto.ultima_criacao %}
+      <p class="auto-ultima">Última criação: {{ auto.ultima_criacao[:16] }}</p>
+    {% endif %}
+    <div class="auto-actions">
+      <form action="/automacao/{{ auto.id }}/toggle" method="post" class="inline">
+        <button class="btn small {% if not auto.ativa %}btn-success{% else %}btn-warning{% endif %}">
+          {{ 'Ativar' if not auto.ativa else 'Pausar' }}
+        </button>
+      </form>
+      <form action="/automacao/{{ auto.id }}/delete" method="post" class="inline" onsubmit="return confirm('Excluir automação?');">
+        <button class="btn small danger">Excluir</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<div class="automacao-help">
+  <h3>Como funciona?</h3>
+  <p>As automações criam tarefas automaticamente no intervalo definido. Use o botão "Executar Agora" para processar as automações manualmente ou configure um cron job para rodar periodicamente.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Lista de Tarefas{% endblock %}
+{% block content %}
+<section class="filters">
+  <form method="get" action="/">
+    <select name="prioridade">
+      <option value="">Prioridade</option>
+      <option value="baixa">Baixa</option>
+      <option value="media">Média</option>
+      <option value="alta">Alta</option>
+    </select>
+    <select name="status">
+      <option value="">Status</option>
+      <option value="pendente">Pendentes</option>
+      <option value="concluida">Concluídas</option>
+    </select>
+    <input type="text" name="categoria" placeholder="Categoria" />
+    <label><input type="checkbox" name="atrasadas" value="1"/> Atrasadas</label>
+    <button>Filtrar</button>
+  </form>
+</section>
+<section class="task-list">
+  {% if not rows %}
+    <p class="empty">Nenhuma tarefa.</p>
+  {% endif %}
+  {% for (id_, titulo, desc, prio, concl, criacao, cat, venc, concl_data) in rows %}
+  <article class="task {% if concl %}done{% elif venc and venc < hoje %}late{% endif %}">
+    <div class="title-line">
+      <strong>{{ titulo }}</strong>
+      <small>#{{ id_ }}</small>
+    </div>
+    <div class="meta">
+      <span class="prio p-{{ prio }}">{{ prio }}</span>
+      {% if cat %}<span class="cat">{{ cat }}</span>{% endif %}
+      {% if venc %}<span class="due">vence {{ venc }}</span>{% endif %}
+      {% if concl %}<span class="status ok">Concluída</span>{% endif %}
+    </div>
+    {% if desc %}<p class="desc">{{ desc }}</p>{% endif %}
+    <a class="btn small" href="/tasks/{{ id_ }}/edit" title="Editar">✎</a>
+    <form action="/tasks/{{ id_ }}/done" method="post" class="inline">
+      {% if not concl %}<button class="btn small" title="Concluir">✔</button>{% endif %}
+    </form>
+    <form action="/tasks/{{ id_ }}/delete" method="post" class="inline" onsubmit="return confirm('Excluir tarefa?');">
+      <button class="btn small danger" title="Excluir">✖</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+<nav class="pagination">
+  {% if page > 1 %}
+    <a class="btn small" href="?page={{ page-1 }}&per_page={{ per_page }}{% if prioridade %}&prioridade={{ prioridade }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}{% if atrasadas %}&atrasadas=1{% endif %}">‹ Anterior</a>
+  {% else %}
+    <span class="btn small disabled">‹ Anterior</span>
+  {% endif %}
+  <span class="page-info">Página {{ page }}</span>
+  {% if have_next %}
+    <a class="btn small" href="?page={{ page+1 }}&per_page={{ per_page }}{% if prioridade %}&prioridade={{ prioridade }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}{% if atrasadas %}&atrasadas=1{% endif %}">Próxima ›</a>
+  {% else %}
+    <span class="btn small disabled">Próxima ›</span>
+  {% endif %}
+</nav>
+{% endblock %}

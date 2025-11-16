@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h2>Login</h2>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flashes">
+    {% for cat, msg in messages %}
+      <li class="flash {{ cat }}">{{ msg }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+<form method="post" class="form">
+  <label>Usuário<input name="username" required /></label>
+  <label>Senha<input name="password" type="password" required /></label>
+  <button class="btn">Entrar</button>
+</form>
+<p class="help">Padrão: admin / admin. Grupos: Admin, Editor, Visualizador.</p>
+{% endblock %}

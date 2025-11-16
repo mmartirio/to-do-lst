@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Meu Perfil{% endblock %}
+{% block content %}
+<h2>Meu Perfil</h2>
+<div class="profile-info">
+  <p><strong>Usuário:</strong> {{ user.username }}</p>
+  <p><strong>Grupo:</strong> {{ user.grupo_nome }}</p>
+  <p><strong>Permissões:</strong></p>
+  <ul class="perms-list">
+    {% for perm, valor in user.permissoes.items() %}
+      <li>{{ perm.replace('_', ' ').title() }}: {% if valor %}<span class="perm-yes">✓</span>{% else %}<span class="perm-no">✗</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+<h3>Alterar Senha</h3>
+<form method="post" class="form">
+  <label>Senha Atual<input name="current_password" type="password" required /></label>
+  <label>Nova Senha<input name="new_password" type="password" required minlength="4" /></label>
+  <label>Confirmar Nova Senha<input name="confirm_password" type="password" required minlength="4" /></label>
+  <button class="btn">Alterar Senha</button>
+</form>
+{% endblock %}

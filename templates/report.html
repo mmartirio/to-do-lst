@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Relatório{% endblock %}
+{% block content %}
+<h2>Relatório de Concluídas</h2>
+<form method="get" action="/report" class="form inline">
+  <label>Início <input name="inicio" type="date" value="{{ inicio or '' }}" /></label>
+  <label>Fim <input name="fim" type="date" value="{{ fim or '' }}" /></label>
+  <button class="btn">Filtrar</button>
+</form>
+<section class="report">
+  {% if not rows %}<p>Nenhuma tarefa concluída.</p>{% endif %}
+  {% for (id_, titulo, prio, cat, concl_data) in rows %}
+  <div class="rep-row">
+    <span class="rid">#{{ id_ }}</span>
+    <span class="rtit">{{ titulo }}</span>
+    <span class="rprio p-{{ prio }}">{{ prio }}</span>
+    {% if cat %}<span class="rcat">{{ cat }}</span>{% endif %}
+    <span class="rdate">{{ concl_data }}</span>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

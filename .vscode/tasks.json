@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/tasks.json",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Flask (app.py)",
+      "type": "shell",
+      "command": "if (Test-Path .\\.venv\\Scripts\\python.exe) { .\\.venv\\Scripts\\python .\\app.py } else { python .\\app.py }",
+      "problemMatcher": []
+    },
+    {
+      "label": "Open CLI shell",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoExit",
+        "-Command",
+        "Set-Location '${workspaceFolder}'; if (Test-Path .\\.venv\\Scripts\\Activate.ps1) { . .\\.venv\\Scripts\\Activate.ps1 }; Write-Host 'CLI pronto. Ex.: python .\\todo.py list' -ForegroundColor Cyan"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Run All (app + cli)",
+      "dependsOrder": "parallel",
+      "dependsOn": [
+        "Run Flask (app.py)",
+        "Open CLI shell"
+      ]
+    }
+  ]
+}

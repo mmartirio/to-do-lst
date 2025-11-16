@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Usuários{% endblock %}
+{% block content %}
+<div class="users-toolbar">
+  <h2>Gerenciar Usuários</h2>
+  <a class="btn" href="{{ url_for('admin_users_new') }}">+ Novo Usuário</a>
+</div>
+<input type="search" class="users-filter" placeholder="Filtrar por nome ou grupo..." aria-label="Filtrar usuários" />
+<section class="users-list">
+  {% if not users %}
+    <p class="empty">Nenhum usuário cadastrado.</p>
+  {% endif %}
+  {% for user in users %}
+  <article class="user-card" data-username="{{ user.username|lower }}" data-grupo="{{ user.grupo|lower }}">
+    <div class="user-info">
+      <strong>{{ user.username }}</strong>
+      <span class="grupo-badge" data-grupo="{{ user.grupo }}">{{ user.grupo }}</span>
+    </div>
+    <div class="user-actions">
+      {% if session.permissoes.gerenciar_grupos and user.id != session.user_id %}
+      <form action="/admin/users/{{ user.id }}/group" method="post" class="inline-form group-form">
+        <select name="grupo_id" class="user-group-select">
+          {% for g in grupos %}
+            <option value="{{ g.id }}"{% if g.id == user.grupo_id %} selected{% endif %}>{{ g.nome }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn small" type="submit" disabled>Atualizar</button>
+      </form>
+      {% endif %}
+      {% if user.id != session.user_id %}
+      <form action="/admin/users/{{ user.id }}/delete" method="post" class="inline-form" onsubmit="return confirm('Excluir usuário {{ user.username }}?');">
+        <button class="btn small danger">Excluir</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<script>
+  // Filtro de usuários por nome ou grupo
+  (function(){
+    const filter = document.querySelector('.users-filter');
+    const cards = Array.from(document.querySelectorAll('.users-list .user-card'));
+    if (filter && cards.length) {
+      filter.addEventListener('input', () => {
+        const q = filter.value.trim().toLowerCase();
+        cards.forEach(card => {
+          const u = card.dataset.username || '';
+          const g = card.dataset.grupo || '';
+          const show = !q || u.includes(q) || g.includes(q);
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    }
+    // Habilitar botão Atualizar somente se o valor mudar
+    document.querySelectorAll('.group-form').forEach(form => {
+      const select = form.querySelector('select[name="grupo_id"]');
+      const btn = form.querySelector('button[type="submit"]');
+      if (!select || !btn) return;
+      const initial = select.value;
+      select.addEventListener('change', () => {
+        btn.disabled = (select.value === initial);
+      });
+    });
+  })();
+  </script>
+{% endblock %}
